@@ -224,8 +224,8 @@ public:
     }
 };
 
-class Customer : public User {
-private:
+class Customer : virtual public User {
+protected:
     string address;
 
 public:
@@ -336,15 +336,15 @@ public:
         cout << "Order not found!" << endl;
     }
 
-    void login() {
+    void login() override {
         cout << "Customer " << name << " logged into the system!\n";
     }
 
-    void logout() {
+    void logout() override {
         cout << "Customer " << name << " logged out of the system!\n";
     }
 
-    void showMenu() {
+    void showMenu() override {
         int choice;
         do {
             cout << "\n=== CUSTOMER MENU ===" << endl;
@@ -372,10 +372,14 @@ public:
             }
         } while (choice != 5);
     }
+
+    string getAddress() const {
+        return address;
+    }
 };
 
-class Courier : public User {
-private:
+class Courier : virtual public User {
+protected:
     string status;
     string deliveryType;
     int currentOrderId = -1;
@@ -509,15 +513,15 @@ public:
         return deliveryType == "both" || deliveryType == type;
     }
 
-    void login() {
+    void login() override {
         cout << "Courier " << name << " logged into the system!\n";
     }
 
-    void logout() {
+    void logout() override {
         cout << "Courier " << name << " logged out of the system!\n";
     }
 
-    void showMenu() {
+    void showMenu() override {
         int choice;
         do {
             cout << "\n=== COURIER MENU ===" << endl;
@@ -557,7 +561,7 @@ public:
     }
 };
 
-class Operator : public User {
+class Operator : virtual public User {
 public:
     Operator(int id, string name, string phone)
         : User(id, name, phone) {
@@ -825,15 +829,15 @@ public:
         }
     }
 
-    void login() {
+    void login() override {
         cout << "Operator " << name << " logged into the system!\n";
     }
 
-    void logout() {
+    void logout() override {
         cout << "Operator " << name << " logged out of the system!\n";
     }
 
-    void showMenu() {
+    void showMenu() override {
         int choice;
         do {
             cout << "\n=== OPERATOR MENU ===" << endl;
@@ -863,16 +867,20 @@ public:
     }
 };
 
-class Admin : public User {
+class Admin : public Courier, public Customer, public Operator {
 public:
     Admin(int id, string name, string phone)
-        : User(id, name, phone) {
+        : User(id, name, phone),
+        Courier(id, name, phone),
+        Customer(id, name, phone, "Admin Address"),
+        Operator(id, name, phone) {
     }
 
     ~Admin() {
         cout << "Admin: " << name << " destroyed.\n";
     }
 
+    // Административные методы
     void addEmployee() {
         int type, id;
         string name, phone;
@@ -1024,31 +1032,49 @@ public:
         cout << "Available Couriers: " << availableCouriers << "/" << allCouriers.size() << endl;
     }
 
-    void login() {
+    void login() override {
         cout << "Admin " << name << " logged into the system with administrative privileges!\n";
     }
 
-    void logout() {
+    void logout() override {
         cout << "Admin " << name << " logged out of the system!\n";
     }
 
-    void showMenu() {
+    void showMenu() override {
         int choice;
         do {
             cout << "\n=== ADMIN MENU ===" << endl;
             cout << "1. User Management" << endl;
             cout << "2. System Statistics" << endl;
-            cout << "3. Logout" << endl;
+            cout << "3. Courier Functions" << endl;
+            cout << "4. Customer Functions" << endl;
+            cout << "5. Operator Functions" << endl;
+            cout << "6. Logout" << endl;
             cout << "Choice: ";
             cin >> choice;
 
             switch (choice) {
             case 1: manageUsers(); break;
             case 2: systemStats(); break;
-            case 3: logout(); break;
+            case 3:
+                // Используем функциональность курьера
+                cout << "\n=== ADMIN: COURIER FUNCTIONS ===" << endl;
+                Courier::showMenu();
+                break;
+            case 4:
+                // Используем функциональность клиента
+                cout << "\n=== ADMIN: CUSTOMER FUNCTIONS ===" << endl;
+                Customer::showMenu();
+                break;
+            case 5:
+                // Используем функциональность оператора
+                cout << "\n=== ADMIN: OPERATOR FUNCTIONS ===" << endl;
+                Operator::showMenu();
+                break;
+            case 6: logout(); break;
             default: cout << "Invalid choice!" << endl;
             }
-        } while (choice != 3);
+        } while (choice != 6);
     }
 };
 

@@ -8,5 +8,6 @@
 #include <memory>
 #include <limits>
 #include <string>
+#include <fstream>
 
 using namespace std;
